@@ -1,0 +1,26 @@
+# Local settings and build caches
+.DS_Store
+.work/
+.dotnet/
+.cache/
+.nuget/
+**/bin/
+**/obj/
+artifacts/
+*.user
+*.suo
+.vs/
+.idea/
+settings.json
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+*.pem
+*.mobileprovision
+*.log
+*.zip
+*.app/
+*.dmg
+*.pdb

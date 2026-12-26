@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>0.5.3</Version>
+    <RootNamespace>Nuomi</RootNamespace>
+    <ApplicationIcon>../../tools/Peach.ico</ApplicationIcon>
+    <ApplicationManifest Condition="$([MSBuild]::IsOSPlatform('Windows')) or $(RuntimeIdentifier.StartsWith('win-'))">Platforms/app.manifest</ApplicationManifest>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nuomi.Checks" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <EmbeddedResource Include="Assets/Art/*.png" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('OSX')) and ('$(RuntimeIdentifier)' == '' or $(RuntimeIdentifier.StartsWith('osx-')))">
+    <None Include="$(IntermediateOutputPath)native/$(NuomiProbe)/libNuomiMac.dylib" Link="libNuomiMac.dylib" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="BuildMacBridge" BeforeTargets="PrepareForBuild" Inputs="Platforms/Mac.m"
+          Outputs="$(IntermediateOutputPath)native/$(NuomiProbe)/libNuomiMac.dylib" Condition="$([MSBuild]::IsOSPlatform('OSX')) and ('$(RuntimeIdentifier)' == '' or $(RuntimeIdentifier.StartsWith('osx-')))">
+    <MakeDir Directories="$(IntermediateOutputPath)native/$(NuomiProbe)" />
+    <Exec Command="xcrun clang $(ProbeFlags) -O2 -fobjc-arc -fmodules-cache-path=&quot;$(IntermediateOutputPath)native/cache&quot; -dynamiclib -framework AppKit -framework CoreGraphics -Wl,-install_name,@rpath/libNuomiMac.dylib Platforms/Mac.m -o &quot;$(IntermediateOutputPath)native/$(NuomiProbe)/libNuomiMac.dylib&quot;" />
+  </Target>
+  <PropertyGroup Condition="'$(NuomiProbe)' == 'true'">
+    <ProbeFlags>-DNUOMI_PROBE</ProbeFlags>
+    <DefineConstants>$(DefineConstants);NUOMI_PROBE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(NuomiProbe)' == 'true'">
+    <Compile Include="../../tests/LiveProbe.cs" Link="LiveProbe.cs" />
+  </ItemGroup>
+</Project>
